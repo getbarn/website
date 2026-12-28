@@ -1,0 +1,202 @@
+@font-face {
+  font-family: "Overpass";
+  src: url("../assets/fonts/overpass.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("../assets/fonts/geist-mono.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+/* Arial (or Liberation Sans, which has the same widths) scaled to Overpass's
+   metrics, so nothing moves when Overpass arrives. */
+@font-face {
+  font-family: "Overpass Fallback";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans");
+  font-weight: 100 599;
+  size-adjust: 98.95%;
+  ascent-override: 89.24%;
+  descent-override: 38.71%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Overpass Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("LiberationSans-Bold");
+  font-weight: 600 900;
+  size-adjust: 98.43%;
+  ascent-override: 89.71%;
+  descent-override: 38.91%;
+  line-gap-override: 0%;
+}
+
+:root {
+  --font: "Overpass", "Overpass Fallback", system-ui, sans-serif;
+  --mono: "Geist Mono", ui-monospace, monospace;
+
+  --white: oklch(1 0 0);
+  --bg: var(--white);
+  --ink: oklch(0.2 0.01 260);
+  --muted: oklch(0.47 0.015 260);
+  --line: oklch(0.2 0.01 260 / 0.15);
+  --sunken: oklch(0.955 0.004 260);
+  --ok: oklch(0.5 0.12 150);
+
+  /* On the dark parts */
+  --dark-raised: oklch(0.3 0.012 260);
+  --dark-hover: oklch(0.36 0.014 260);
+  --dark-muted: oklch(0.82 0.01 260);
+  --dark-code: oklch(0.86 0.01 260);
+  --dark-tab: oklch(0.78 0.01 260);
+  --dark-link: oklch(0.74 0.15 27);
+  --dark-ok: oklch(0.76 0.14 150);
+
+  /* Line colours */
+  --red: oklch(0.56 0.21 27);
+  --blue: oklch(0.5 0.17 255);
+  --green: oklch(0.55 0.13 155);
+  --orange: oklch(0.66 0.17 55);
+  --purple: oklch(0.48 0.17 320);
+  --asleep: oklch(0.66 0.012 260);
+  --asleep-face: oklch(0.5 0.012 260);
+
+  --section-title: clamp(28px, 3.6vw, 44px);
+  --big-title: clamp(34px, 4.6vw, 58px);
+
+  --ease-in-out: cubic-bezier(0.645, 0.045, 0.355, 1);
+  --ease-out: cubic-bezier(0.19, 1, 0.22, 1);
+
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-synthesis: none;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 15px/1.5 var(--font);
+}
+:where(h1, h2, h3, p, ul, ol, dl, dd, pre) {
+  margin: 0;
+  padding: 0;
+}
+:where(ul, ol) {
+  list-style: none;
+}
+:where(h1, h2) {
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+:where(h3) {
+  font-size: 23px;
+  font-weight: 800;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+:where(p) {
+  text-wrap: pretty;
+}
+:where(a) {
+  color: inherit;
+}
+:where(button) {
+  font: inherit;
+  color: inherit;
+}
+a,
+button {
+  touch-action: manipulation;
+}
+:where(code, pre, .mono) {
+  font-family: var(--mono);
+  font-size: 0.92em;
+}
+:where(p) > code {
+  font-size: 0.88em;
+}
+:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
+}
+
+.w {
+  max-width: 1200px;
+  margin: auto;
+  padding: 0 28px;
+}
+.dark {
+  background: var(--ink);
+  color: var(--white);
+}
+.dark :focus-visible {
+  outline-color: var(--white);
+}
+.muted {
+  color: var(--muted);
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.more {
+  display: inline-block;
+  padding: 12px 0;
+  font-weight: 700;
+  text-decoration-thickness: 0.09em;
+  text-underline-offset: 0.2em;
+}
+
+/* A heading beside its content */
+.two {
+  display: grid;
+  grid-template-columns: 5fr 7fr;
+  gap: 24px 64px;
+  padding: 72px 0;
+}
+.two > h2 {
+  font-size: var(--section-title);
+  line-height: 1.05;
+}
+.two p {
+  font-size: 17px;
+}
+
+@media (max-width: 900px) {
+  .w {
+    padding: 0 16px;
+  }
+  .two {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 48px 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition-property: opacity, color, background-color !important;
+  }
+}
+
+main:focus {
+  outline: none;
+}

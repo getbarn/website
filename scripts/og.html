@@ -1,0 +1,20 @@
+<!doctype html>
+<!-- The source of public/og.png. See "Share image" in the README. -->
+<html lang="en">
+<meta charset="utf-8">
+<title>Share image</title>
+<link rel="stylesheet" href="../src/styles/global.css">
+<style>
+  body { width: 1200px; height: 630px; padding: 64px 72px; display: flex; flex-direction: column; background: var(--ink); color: var(--white); }
+  .lock { display: flex; align-items: center; gap: 0.4em; font-size: 52px; line-height: 1; }
+  .lock b { font-weight: 800; letter-spacing: -0.04em; padding-top: 0.12em; }
+  h1 { margin-top: auto; font-size: 136px; line-height: 0.95; letter-spacing: -0.05em; }
+  p { margin-top: 32px; font-size: 32px; line-height: 1.4; color: var(--dark-muted); }
+</style>
+<div class="lock">
+  <svg width="76" height="76" viewBox="0 0 48 48"><path d="M14 4v40M14 20h12q10 0 10 10t-10 10H14" fill="none" stroke="var(--red)" stroke-width="8"/><circle cx="36" cy="30" r="8.5" fill="var(--white)"/><circle cx="36" cy="30" r="4" fill="var(--ink)"/></svg>
+  <b>Barn</b>
+</div>
+<h1>Run every branch at once.</h1>
+<p>An HTTPS address, database and .env for each git worktree.</p>
+</html>
