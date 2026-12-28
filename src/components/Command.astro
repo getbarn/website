@@ -1,0 +1,39 @@
+---
+import CopyButton from './CopyButton.astro';
+interface Props {
+  text: string;
+  label?: string;
+  /** Break onto more lines instead of scrolling sideways. */
+  wrap?: boolean;
+}
+const { text, label = 'Copy command', wrap = false } = Astro.props;
+---
+<div class:list={['cmd', { wrap }]}><code><slot>{text}</slot></code><CopyButton text={text} label={label} /></div>
+
+<style>
+  .cmd {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+    max-width: 100%;
+    background: var(--sunken);
+    border-radius: 4px;
+  }
+  :global(.dark) .cmd {
+    background: var(--dark-raised);
+  }
+  code {
+    flex: 1;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    white-space: nowrap;
+    padding: 13px 0 13px 16px;
+    font-size: 13px;
+  }
+  .wrap code {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.6;
+  }
+</style>

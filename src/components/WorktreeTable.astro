@@ -1,0 +1,42 @@
+---
+const rows = [
+  ['Domain', 'https://checkout.shop.localhost', 'Real HTTPS, from a local CA your system trusts.'],
+  ['Database', 'shop__checkout', 'A copy of the main one, or a fresh one.'],
+  ['Test Database', 'shop__checkout_test', 'Test runs never touch your dev data.'],
+  ['Bucket', 'shop-checkout', 'Private S3-compatible storage, if the Project uses it.'],
+  ['.env', 'APP_URL, DB_*, MAIL_*', 'Barn writes the keys it owns and leaves the rest.'],
+];
+---
+<div class="w">
+  <section class="two" aria-labelledby="gets-title">
+    <h2 id="gets-title">What each worktree gets</h2>
+    <dl>
+      {rows.map(([name, value, note]) => (
+        <div><dt>{name}</dt><dd><span class="mono">{value}</span><span class="muted">{note}</span></dd></div>
+      ))}
+    </dl>
+  </section>
+</div>
+
+<style>
+  dl > div {
+    display: grid;
+    grid-template-columns: 140px 1fr;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  dt {
+    font-weight: 700;
+  }
+  dd {
+    overflow-wrap: anywhere;
+  }
+  .mono {
+    display: block;
+  }
+  @media (max-width: 900px) {
+    dl > div {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

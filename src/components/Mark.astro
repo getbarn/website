@@ -1,0 +1,10 @@
+---
+// Leaves main and comes back to it: a branch and a merge, and also a b.
+interface Props { size: number; dark?: boolean }
+const { size, dark = false } = Astro.props;
+---
+<svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true">
+  <g fill="none" stroke="var(--red)" stroke-width="8"><path d="M14 4v40"/><path d="M14 20h12q10 0 10 10t-10 10H14"/></g>
+  <circle cx="36" cy="30" r="8.5" fill={dark ? 'var(--white)' : 'var(--ink)'}/>
+  <circle cx="36" cy="30" r="4" fill={dark ? 'var(--ink)' : 'var(--white)'}/>
+</svg>

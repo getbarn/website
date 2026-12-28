@@ -1,0 +1,418 @@
+---
+// Two branches have an agent at work, one agent has finished and merged, and one worktree sleeps.
+// The markup holds the finished picture. With motion on, the script first shows fix-tax in progress.
+interface Stop {
+  name: string;
+  kind: 'main' | 'merged' | 'asleep' | 'working';
+  /** The station, on the 1200 by 508 map. */
+  x: number;
+  y: number;
+  color: string;
+  /** What happens there, in order. A merged branch shows the last one. */
+  says: string[];
+}
+const WIDTH = 1200;
+const HEIGHT = 508;
+const stops: Stop[] = [
+  { name: 'shop.localhost', kind: 'main', x: 980, y: 60, color: 'red', says: ['main'] },
+  { name: 'fix-tax.shop.localhost', kind: 'merged', x: 640, y: 152, color: 'green', says: ['Fixing the tax bug', 'Done, and merged into main'] },
+  { name: 'old-nav.shop.localhost', kind: 'asleep', x: 700, y: 282, color: 'blue', says: ['Asleep after 15 quiet minutes'] },
+  { name: 'wishlist.shop.localhost', kind: 'working', x: 830, y: 370, color: 'orange', says: ['Adding a share button', 'Running the tests', 'Checking it in the browser'] },
+  { name: 'search.shop.localhost', kind: 'working', x: 560, y: 458, color: 'purple', says: ['Fixing a slow query', 'Running the tests', 'Reading the logs'] },
+];
+const lines = {
+  oldNav: 'M350 60V258q0 24 24 24H700',
+  wishlist: 'M220 60V346q0 24 24 24H830',
+  search: 'M90 60V434q0 24 24 24H560',
+};
+const at = ({ x, y, color }: Stop) => `--c:var(--${color});--x:${(x / WIDTH) * 100}%;--y:${(y / HEIGHT) * 100}%`;
+---
+<h2 class="w cap">Five branches of one app, on one computer</h2>
+<section class="route" data-map aria-label="The main branch of one project and four others. Agents are working on two, an agent has finished the third and merged it into main, and the fourth is asleep because nobody has used it for a while.">
+  <svg class="lines" viewBox={`0 0 ${WIDTH} ${HEIGHT}`} aria-hidden="true">
+    <path class="draw" pathLength="1" style="stroke:var(--green)" d="M480 60V128q0 24 24 24H640"/>
+    <path class="merge" pathLength="1" style="stroke:var(--green)" d="M640 152H846q24 0 24-24V60"/>
+    <path class="draw" pathLength="1" style="stroke:color-mix(in oklab, var(--blue) 38%, white)" d={lines.oldNav}/>
+    <path class="draw" pathLength="1" style="stroke:var(--orange)" d={lines.wishlist}/>
+    <path class="draw" pathLength="1" style="stroke:var(--purple)" d={lines.search}/>
+    <path style="stroke:var(--red)" d="M-1400 60H-19"/>
+    <path class="draw" pathLength="1" style="stroke:var(--red)" d="M-20 60H980"/>
+    <g class="flow"><path d={lines.wishlist}/><path d={lines.search}/></g>
+    <circle class="merge-point" cx="870" cy="60" r="11" stroke-width="6"/>
+    <circle cx="980" cy="60" r="17" stroke-width="8"/>
+  </svg>
+
+  <ol>
+    {stops.map((stop) => (
+      <li data-kind={stop.kind} data-says={JSON.stringify(stop.says)} style={at(stop)}>
+        <i class="rail" aria-hidden="true"></i>
+        {stop.kind === 'merged' && <i class="rejoin" aria-hidden="true"></i>}
+        {stop.kind === 'main' && <i class="station" aria-hidden="true"></i>}
+        {stop.kind === 'asleep' && (
+          <svg class="face" viewBox="0 0 48 48" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="24" cy="27" r="17" fill="var(--bg)" stroke="var(--asleep)" stroke-width="6"/>
+            <path d="M14.5 26q3.5 4 7 0M26.5 26q3.5 4 7 0" stroke="var(--asleep-face)" stroke-width="2.6"/>
+            <g class="snore" stroke="var(--asleep-face)" stroke-width="2.4"><path d="M41 9h5l-5 6h5"/><path d="M48 -3h6.5l-6.5 7.5h6.5"/></g>
+          </svg>
+        )}
+        {(stop.kind === 'working' || stop.kind === 'merged') && (
+          <svg class="face" viewBox="0 0 48 48" aria-hidden="true">
+            <path d="M24 11V6" stroke="var(--ink)" stroke-width="3"/>
+            <circle cx="24" cy="5" r="4" fill="var(--c)"/>
+            <rect x="4" y="11" width="40" height="33" rx="11" fill="var(--ink)" stroke="var(--bg)" stroke-width="3"/>
+            <g class="eyes" fill="var(--white)"><rect x="14" y="21" width="6" height="12" rx="3"/><rect x="28" y="21" width="6" height="12" rx="3"/></g>
+            {stop.kind === 'merged' && (
+              <Fragment>
+                <path class="happy" d="M12.5 29q4.5-7 9 0M26.5 29q4.5-7 9 0" stroke="var(--white)" stroke-width="3" stroke-linecap="round" fill="none"/>
+                <g class="tick"><circle cx="39" cy="39" r="8" fill="var(--c)" stroke="var(--bg)" stroke-width="2"/><path d="m35.5 39 2.5 2.5 4.5-5" stroke="var(--white)" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+              </Fragment>
+            )}
+          </svg>
+        )}
+        <p>
+          <b>{stop.name}</b>
+          {stop.kind === 'working' ? (
+            <Fragment><span class="sr">An agent is working here</span><span class="now" aria-hidden="true"><span data-now>{stop.says[0]}</span><i class="caret"></i></span></Fragment>
+          ) : (
+            <span class="now"><span data-now>{stop.says.at(-1)}</span></span>
+          )}
+        </p>
+      </li>
+    ))}
+  </ol>
+
+  <button type="button" class="pause" aria-label="Pause the animation" hidden>
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path class="to-pause" d="M4 3h3v10H4zM9 3h3v10H9z"/><path class="to-play" d="M5 3l8 5-8 5z"/></svg>
+  </button>
+</section>
+{/* Runs before the map is painted, so the finished picture never flashes first. */}
+<script is:inline>
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const map = document.querySelector('[data-map]');
+    const merged = map.querySelector('[data-kind=merged]');
+    map.classList.add('wip', 'off');
+    merged.querySelector('[data-now]').textContent = JSON.parse(merged.dataset.says)[0];
+  }
+</script>
+<script>
+  import '../scripts/branch-map';
+</script>
+
+<style>
+  .cap {
+    padding-top: 40px;
+    font-size: 23px;
+    line-height: 1.25;
+  }
+  .route {
+    position: relative;
+    max-width: 1200px;
+    margin: 28px auto 56px;
+    aspect-ratio: 1200 / 508;
+  }
+
+  /* The lines */
+  .lines {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: none;
+    stroke-width: 16;
+  }
+  .lines circle {
+    fill: var(--bg);
+    stroke: var(--ink);
+  }
+  .draw {
+    stroke-dasharray: 1;
+    animation: draw 1100ms var(--ease-in-out) both;
+  }
+  .merge {
+    stroke-dasharray: 1;
+    transition: stroke-dashoffset 900ms var(--ease-in-out);
+  }
+  .flow path {
+    stroke: var(--white);
+    stroke-width: 5;
+    stroke-linecap: round;
+    stroke-dasharray: 0.1 33.9;
+    animation: flow 1400ms linear infinite;
+  }
+
+  /* The stops */
+  .rail,
+  .rejoin,
+  .station {
+    display: none;
+  }
+  .face {
+    position: absolute;
+    z-index: 1;
+    left: var(--x);
+    top: var(--y);
+    width: 52px;
+    height: 52px;
+    margin: -29px 0 0 -26px;
+    overflow: visible;
+  }
+  p {
+    position: absolute;
+    left: calc(var(--x) + 40px);
+    top: var(--y);
+    transform: translateY(-46%);
+    white-space: nowrap;
+    font-size: 17px;
+    line-height: 1.3;
+  }
+  [data-kind="merged"] p {
+    left: calc(var(--x) - 20px);
+    transform: translateY(26px);
+  }
+  b {
+    display: block;
+    font-weight: 800;
+    font-size: clamp(16px, 1.7vw, 21px);
+  }
+  .now {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--muted);
+  }
+  .caret {
+    width: 8px;
+    height: 15px;
+    margin-top: -3px;
+    background: var(--c);
+    animation: caret 1s steps(1) infinite;
+  }
+  .eyes {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: look 5s var(--ease-in-out) infinite;
+  }
+  li:last-child .eyes {
+    animation-delay: -2.3s;
+  }
+  [data-kind="merged"] .eyes {
+    display: none;
+  }
+  .happy,
+  .tick,
+  .merge-point {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: opacity 200ms ease, transform 300ms var(--ease-out);
+  }
+  .tick,
+  .merge-point {
+    transition-delay: 700ms;
+  }
+  .snore path {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: snore 3.6s ease-in-out infinite;
+  }
+  .snore path:last-child {
+    animation-delay: 500ms;
+  }
+
+  /* fix-tax is still in progress */
+  .wip .merge {
+    stroke-dashoffset: 1;
+    opacity: 0;
+  }
+  .wip .happy {
+    opacity: 0;
+  }
+  .wip .tick,
+  .wip .merge-point {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  .wip [data-kind="merged"] .eyes {
+    display: block;
+  }
+
+  /* Off screen or paused */
+  .off :is(.draw, .flow path, .eyes, .snore path, .caret) {
+    animation-play-state: paused;
+  }
+
+  .pause {
+    position: absolute;
+    right: 28px;
+    bottom: 0;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    border-radius: 4px;
+    background: var(--sunken);
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .pause[hidden],
+  .to-play,
+  .still .to-pause {
+    display: none;
+  }
+  .still .to-play {
+    display: block;
+  }
+  @media (hover: hover) {
+    .pause:hover {
+      color: var(--ink);
+    }
+  }
+
+  @media (max-width: 900px) {
+    .cap {
+      padding-top: 32px;
+    }
+  }
+
+  /* The upright map: main runs down the edge, and every branch is one stop along it. */
+  @media (max-width: 1049px) {
+    .route {
+      aspect-ratio: auto;
+      margin: 0;
+      padding: 20px 16px 40px;
+    }
+    .lines {
+      display: none;
+    }
+    li {
+      --branch: var(--c);
+      position: relative;
+      display: flex;
+      align-items: center;
+      min-height: 80px;
+      padding-left: 68px;
+    }
+    [data-kind="asleep"] {
+      --branch: color-mix(in oklab, var(--c) 42%, var(--bg));
+    }
+    p,
+    [data-kind="merged"] p {
+      position: static;
+      transform: none;
+      padding-left: 34px;
+      white-space: normal;
+    }
+    .face {
+      left: 53px;
+      top: 11px;
+      width: 38px;
+      height: 38px;
+      margin: 0;
+    }
+
+    .rail,
+    .rejoin,
+    .station {
+      display: block;
+      position: absolute;
+    }
+    /* Main, and the curve that leaves it */
+    .rail {
+      left: 20px;
+      top: 0;
+      bottom: 0;
+      width: 8px;
+    }
+    .rail::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background: var(--red);
+    }
+    .rail::after {
+      content: "";
+      position: absolute;
+      left: 2px;
+      top: 0;
+      width: 46px;
+      height: 34px;
+      border: solid var(--branch);
+      border-width: 0 0 5px 5px;
+      border-bottom-left-radius: 14px;
+    }
+    [data-kind="main"] .rail {
+      top: 31px;
+    }
+    [data-kind="main"] .rail::after {
+      display: none;
+    }
+    [data-kind="merged"] .rail::after {
+      height: 26px;
+    }
+    li:last-child .rail {
+      bottom: auto;
+      height: 14px;
+    }
+    /* The curve back into main */
+    .rejoin {
+      left: 22px;
+      top: 38px;
+      width: 44px;
+      height: 36px;
+      border: solid var(--branch);
+      border-width: 5px 0 0 5px;
+      border-top-left-radius: 14px;
+      transition: opacity 300ms ease;
+    }
+    .wip .rejoin {
+      opacity: 0;
+    }
+    .station {
+      z-index: 1;
+      left: 11px;
+      top: 18px;
+      width: 26px;
+      height: 26px;
+      border: 6px solid var(--ink);
+      border-radius: 50%;
+      background: radial-gradient(var(--ink) 0 2.5px, var(--bg) 3px);
+    }
+    .pause {
+      right: 16px;
+      bottom: 16px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .flow {
+      display: none;
+    }
+  }
+
+  @keyframes draw {
+    from { stroke-dashoffset: 1; }
+    to { stroke-dashoffset: 0; }
+  }
+  @keyframes flow {
+    to { stroke-dashoffset: -34; }
+  }
+  @keyframes caret {
+    50% { opacity: 0; }
+  }
+  @keyframes snore {
+    0% { opacity: 0; transform: translate(-4px, 5px); }
+    30%, 65% { opacity: 1; }
+    100% { opacity: 0; transform: translate(3px, -5px); }
+  }
+  @keyframes look {
+    0%, 18% { transform: none; }
+    21% { transform: scaleY(0.1); }
+    24%, 40% { transform: none; }
+    46%, 62% { transform: translateX(3px); }
+    68%, 80% { transform: translateX(-3px); }
+    86%, 100% { transform: none; }
+  }
+</style>

@@ -1,0 +1,51 @@
+---
+interface Props { text: string; label: string }
+const { text, label } = Astro.props;
+---
+<button type="button" class="copy" data-copy={text} aria-label={label}>
+  <svg class="idle" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="5.5" width="7.5" height="7.5" rx="1.2"/><path d="M10.5 3H4.2C3.5 3 3 3.5 3 4.2v6.3"/></svg>
+  <svg class="done" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="m3.5 8.5 3 3 6-7"/></svg>
+</button>
+
+<style>
+  .copy {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: pointer;
+  }
+  svg {
+    grid-area: 1 / 1;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: opacity 150ms ease, transform 150ms var(--ease-out);
+  }
+  .done {
+    color: var(--ok);
+  }
+  :global(.dark) .done {
+    color: var(--dark-ok);
+  }
+  .copy:not([data-copied]) .done,
+  .copy[data-copied] .idle {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  @media (scripting: none) {
+    .copy {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  import '../scripts/copy';
+</script>

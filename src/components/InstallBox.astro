@@ -1,0 +1,125 @@
+---
+import Command from './Command.astro';
+import { INSTALL, REPO } from '../data/site';
+interface Props {
+  /** Keeps the tab ids unique: the page has two of these. */
+  id: string;
+}
+const { id } = Astro.props;
+const before = 'Set up Barn using the README at ';
+const after = '. For projects, set up Barn for the current AI agent too.';
+---
+<div class="start" data-tabs>
+  <div class="tabs" role="tablist" aria-label="Set up Barn with">
+    <button type="button" role="tab" id={`${id}-tab-agent`} aria-controls={`${id}-agent`} aria-selected="true">Agent</button>
+    <button type="button" role="tab" id={`${id}-tab-terminal`} aria-controls={`${id}-terminal`} aria-selected="false" tabindex="-1">Terminal</button>
+  </div>
+  <div class="panels">
+    <div role="tabpanel" id={`${id}-agent`} aria-labelledby={`${id}-tab-agent`} data-active>
+      <Command wrap text={before + REPO + after} label="Copy prompt">{before}<em>{REPO}</em>{after}</Command>
+    </div>
+    <div role="tabpanel" id={`${id}-terminal`} aria-labelledby={`${id}-tab-terminal`}>
+      <Command text={INSTALL} />
+    </div>
+  </div>
+  <div class="on"><slot /><span>Runs on Linux and WSL2</span></div>
+</div>
+
+<style>
+  .start {
+    max-width: 760px;
+  }
+  .tabs {
+    display: flex;
+    gap: 24px;
+  }
+  [role="tab"] {
+    min-height: 44px;
+    padding: 4px 0 0;
+    border: 0;
+    background: none;
+    color: var(--dark-tab);
+    font-weight: 700;
+    font-size: 17px;
+    cursor: pointer;
+    transition: color 150ms ease;
+  }
+  [role="tab"][aria-selected="true"] {
+    color: var(--white);
+    box-shadow: inset 0 -5px 0 var(--red);
+  }
+  @media (hover: hover) {
+    [role="tab"]:hover {
+      color: var(--white);
+    }
+  }
+  /* Both panels share one cell, so switching never changes the height. */
+  .panels {
+    display: grid;
+    margin: 14px 0;
+  }
+  [role="tabpanel"] {
+    grid-area: 1 / 1;
+    min-width: 0;
+    display: grid;
+  }
+  [role="tabpanel"]:not([data-active]) {
+    visibility: hidden;
+  }
+  em {
+    font-style: normal;
+    color: var(--dark-link);
+  }
+  .on {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 20px;
+  }
+  .on > span {
+    color: var(--dark-muted);
+    padding-top: 3px;
+  }
+  /* Without scripts the tabs can't switch, so show both. */
+  @media (scripting: none) {
+    .tabs {
+      display: none;
+    }
+    .panels {
+      gap: 10px;
+    }
+    [role="tabpanel"],
+    [role="tabpanel"]:not([data-active]) {
+      grid-area: auto;
+      visibility: visible;
+    }
+    .panels :global(code) {
+      padding-right: 16px;
+    }
+  }
+</style>
+
+<script>
+  for (const box of document.querySelectorAll('[data-tabs]')) {
+    const tabs = [...box.querySelectorAll<HTMLButtonElement>('[role=tab]')];
+    const panels = [...box.querySelectorAll<HTMLElement>('[role=tabpanel]')];
+    const pick = (i: number) => {
+      tabs.forEach((tab, j) => {
+        tab.setAttribute('aria-selected', String(i === j));
+        tab.tabIndex = i === j ? 0 : -1;
+        panels[j].toggleAttribute('data-active', i === j);
+      });
+    };
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => pick(i));
+      tab.addEventListener('keydown', (event) => {
+        const last = tabs.length - 1;
+        const to = { ArrowLeft: i ? i - 1 : last, ArrowRight: i < last ? i + 1 : 0, Home: 0, End: last }[event.key];
+        if (to === undefined) return;
+        event.preventDefault();
+        pick(to);
+        tabs[to].focus();
+      });
+    });
+  }
+</script>

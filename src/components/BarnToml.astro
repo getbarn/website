@@ -1,0 +1,164 @@
+---
+import CopyButton from './CopyButton.astro';
+import { REPO } from '../data/site';
+
+const parts = [
+  {
+    toml: `[processes.web]
+command = "npm start"
+primary = true`,
+    title: 'Say how your app runs',
+    note: 'Barn starts it on the first request. You can add more processes, such as a queue worker.',
+  },
+  {
+    toml: `[database]
+engine = "postgres"
+worktree = "clone"`,
+    title: 'Pick the data a branch starts with',
+    note: '<code>clone</code> copies your main database. <code>fresh</code> starts empty.',
+  },
+  {
+    toml: `[env]
+DB_HOST = "{db_host}"
+DB_NAME = "{db}"
+
+[worktree]
+on_create = ["npm ci", "npm run migrate"]`,
+    title: 'Prepare each new worktree',
+    note: 'Barn fills in <code>.env</code> with that worktree’s own values, then runs your setup commands.',
+  },
+];
+const file = parts.map((part) => part.toml).join('\n\n') + '\n';
+// Table headers such as [env] are bold.
+const bold = (toml: string) => toml.replace(/^\[.*\]$/gm, '<b>$&</b>');
+---
+<div class="w">
+  <section id="config" aria-labelledby="config-title">
+    <div class="intro">
+      <h2 id="config-title">Tell Barn about your app</h2>
+      <p>Laravel and Rails work without a config file. For anything else, commit a <code>barn.toml</code>. This one is for a Node app.</p>
+    </div>
+    <div class="file">
+      <div class="name dark"><span class="mono">barn.toml</span><CopyButton text={file} label="Copy barn.toml" /></div>
+      <ol>
+        {parts.map(({ toml, title, note }) => (
+          <li>
+            <div class="note"><h3>{title}</h3><p set:html={note} /></div>
+            <pre><code set:html={bold(toml)} /></pre>
+          </li>
+        ))}
+      </ol>
+    </div>
+    <div class="after">
+      <p>It can also set service versions, storage buckets and idle times. <code>barn init</code> writes the settings Barn picked to <code>barn.toml</code>, ready to edit.</p>
+      <a class="more" href={`${REPO}/blob/main/docs/guides/laravel-react-postgres.md#54-write-barntoml-and-fix-the-vite-process-for-vite`}>See more settings in the Laravel guide</a>
+    </div>
+  </section>
+</div>
+
+<style>
+  section {
+    padding: 72px 0 80px;
+  }
+  h2 {
+    font-size: var(--big-title);
+    line-height: 1;
+    letter-spacing: -0.035em;
+  }
+  p {
+    font-size: 17px;
+    max-width: 58ch;
+  }
+  .intro {
+    display: grid;
+    grid-template-columns: 5fr 7fr;
+    gap: 24px 64px;
+    align-items: end;
+  }
+  .file {
+    --code: 56%;
+    margin-top: 48px;
+  }
+  .name {
+    width: var(--code);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 48px;
+    padding-left: 24px;
+    background: var(--dark-raised);
+    border-radius: 4px 4px 0 0;
+    font-size: 14px;
+  }
+  .name :global(:focus-visible) {
+    outline-offset: -4px;
+  }
+  /* The note comes first in the source, because it introduces the code. */
+  li {
+    display: grid;
+    grid-template-columns: var(--code) minmax(0, 1fr);
+  }
+  pre {
+    grid-column: 1;
+    grid-row: 1;
+    padding: 22px 24px 14px;
+    background: var(--ink);
+    color: var(--dark-code);
+    font-size: 14.5px;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  pre :global(b) {
+    color: var(--white);
+    font-weight: 600;
+  }
+  li:last-child pre {
+    border-radius: 0 0 4px 4px;
+    padding-bottom: 28px;
+  }
+  .note {
+    grid-column: 2;
+    grid-row: 1;
+    padding: 18px 0 8px 48px;
+  }
+  .note p {
+    margin-top: 4px;
+  }
+  .after {
+    margin-top: 32px;
+  }
+  .after code {
+    white-space: nowrap;
+  }
+  @media (max-width: 900px) {
+    section {
+      padding: 48px 0;
+    }
+    .intro {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .file {
+      margin-top: 32px;
+    }
+    .name {
+      width: auto;
+      border-radius: 4px;
+      padding-left: 16px;
+    }
+    li {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .note {
+      grid-column: 1;
+      padding: 28px 0 12px;
+    }
+    pre,
+    li:last-child pre {
+      grid-row: 2;
+      padding: 14px 16px;
+      border-radius: 4px;
+      font-size: 13.5px;
+    }
+  }
+</style>

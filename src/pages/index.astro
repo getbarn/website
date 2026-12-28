@@ -1,0 +1,28 @@
+---
+import Agents from '../components/Agents.astro';
+import BarnToml from '../components/BarnToml.astro';
+import BranchMap from '../components/BranchMap.astro';
+import Hero from '../components/Hero.astro';
+import Possible from '../components/Possible.astro';
+import SetUp from '../components/SetUp.astro';
+import SiteFooter from '../components/SiteFooter.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import Sleep from '../components/Sleep.astro';
+import WorktreeTable from '../components/WorktreeTable.astro';
+import { TITLE } from '../data/site';
+import Base from '../layouts/Base.astro';
+---
+<Base title={TITLE}>
+  <SiteHeader home />
+  <main id="main" tabindex="-1">
+    <Hero />
+    <BranchMap />
+    <WorktreeTable />
+    <Agents />
+    <BarnToml />
+    <Sleep />
+    <Possible />
+    <SetUp />
+  </main>
+  <SiteFooter />
+</Base>

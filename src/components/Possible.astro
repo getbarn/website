@@ -1,0 +1,54 @@
+---
+import Command from './Command.astro';
+import { REPO } from '../data/site';
+---
+<div class="w">
+  <section aria-labelledby="possible-title">
+    <h2 id="possible-title">See what’s possible</h2>
+    <div class="grid">
+      <article>
+        <h3>Open any branch on your phone</h3>
+        <p>Point a domain you own at your computer’s Tailscale address. Your phone then opens the same URLs as your laptop.</p>
+        <Command wrap text="barn root-domain set barn.example.com" />
+        <a class="more" href={`${REPO}/blob/main/docs/guides/other-devices.md`}>Read the phone guide</a>
+      </article>
+      <article>
+        <h3>Read the mail your app sends</h3>
+        <p>Password resets and receipts land in a Mailpit inbox on your computer, not in a customer’s.</p>
+        <Command wrap text="https://mail.barn.localhost" label="Copy address" />
+      </article>
+    </div>
+  </section>
+</div>
+
+<style>
+  section {
+    padding: 72px 0;
+    border-top: 1px solid var(--line);
+  }
+  h2 {
+    font-size: var(--section-title);
+    line-height: 1.05;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 56px 64px;
+    margin-top: 40px;
+  }
+  p {
+    font-size: 17px;
+    margin: 6px 0 16px;
+    max-width: 52ch;
+  }
+  @media (max-width: 900px) {
+    section {
+      padding: 48px 0;
+    }
+    .grid {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 40px;
+      margin-top: 28px;
+    }
+  }
+</style>

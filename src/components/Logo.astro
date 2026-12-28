@@ -1,0 +1,23 @@
+---
+import Mark from './Mark.astro';
+interface Props { size: number; dark?: boolean }
+---
+<span class="lock"><Mark {...Astro.props} /><b>Barn</b></span>
+
+<style>
+  .lock {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45em;
+    font-size: 22px;
+    line-height: 1;
+  }
+  .lock :global(svg) {
+    flex: none;
+  }
+  b {
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    padding-top: 0.12em;
+  }
+</style>

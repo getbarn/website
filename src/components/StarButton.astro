@@ -1,0 +1,54 @@
+---
+import { REPO } from '../data/site';
+---
+<a class="star" href={REPO}>
+  <svg width="20" height="20" viewBox="0 0 20 20" fill="var(--orange)" aria-hidden="true"><path d="m10 1.5 2.6 5.6 6.1.7-4.5 4.2 1.2 6-5.4-3-5.4 3 1.2-6L1.3 7.8l6.1-.7z"/></svg>
+  <span>Star on GitHub</span>
+  <span class="count" data-stars hidden></span>
+</a>
+
+<style>
+  .star {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 0 16px;
+    border-radius: 4px;
+    background: var(--dark-raised);
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color 150ms ease;
+  }
+  span {
+    padding-top: 3px;
+  }
+  .count {
+    margin-left: 10px;
+    color: var(--dark-muted);
+    font-weight: 400;
+    font-variant-numeric: tabular-nums;
+  }
+  @media (hover: hover) {
+    .star:hover {
+      background: var(--dark-hover);
+    }
+  }
+</style>
+
+<script>
+  import { REPO_API } from '../data/site';
+
+  // The count only shows once there is one to show.
+  const count = document.querySelector<HTMLElement>('[data-stars]');
+  if (count) {
+    fetch(REPO_API)
+      .then((res) => (res.ok ? res.json() : {}))
+      .then(({ stargazers_count: stars }: { stargazers_count?: number }) => {
+        if (!stars || stars < 1) return;
+        count.textContent = stars.toLocaleString('en');
+        count.hidden = false;
+      })
+      .catch(() => {});
+  }
+</script>

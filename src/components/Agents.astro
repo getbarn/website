@@ -1,0 +1,103 @@
+<section id="agents" aria-labelledby="agents-title">
+  <div class="w grid">
+    <div class="intro">
+      <h2 id="agents-title">Your agent needs a running app too.</h2>
+      <p>Some agents never open the app, and just tell you it should work. With Barn, each one has a running app to check.</p>
+      <p>Keep the agent you already use. If it can run a shell command, it can use Barn.</p>
+    </div>
+    <ol>
+      <li>
+        <h3>It creates a worktree</h3>
+        <p>Barn notices the new folder and sets up its database and <code>.env</code>.</p>
+        <code class="run">git worktree add</code>
+      </li>
+      <li>
+        <h3>It opens its own URL</h3>
+        <p>The agent asks Barn for the address, then checks its work in the running app. You can open the same page.</p>
+        <code class="run">barn info --json</code>
+      </li>
+      <li>
+        <h3>You merge and clean up</h3>
+        <p>Barn removes the merged worktrees, and keeps their databases for 24 hours in case you change your mind.</p>
+        <code class="run">barn worktree remove --merged</code>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<style>
+  section {
+    background: var(--sunken);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 5fr 6fr;
+    gap: 48px 80px;
+    padding-block: 88px;
+  }
+  h2 {
+    font-size: var(--big-title);
+    line-height: 1;
+    letter-spacing: -0.035em;
+  }
+  .intro {
+    align-self: start;
+    position: sticky;
+    top: 40px;
+  }
+  .intro p {
+    font-size: 18px;
+    margin-top: 20px;
+  }
+  ol {
+    counter-reset: step;
+  }
+  li {
+    counter-increment: step;
+    position: relative;
+    padding: 22px 0 24px 52px;
+    border-top: 1px solid var(--line);
+  }
+  li::before {
+    content: counter(step);
+    position: absolute;
+    left: 0;
+    top: 23px;
+    font-size: 23px;
+    font-weight: 800;
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+  }
+  li:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+  li:first-child::before {
+    top: 1px;
+  }
+  li:last-child {
+    padding-bottom: 0;
+  }
+  h3 {
+    padding-top: 1px;
+  }
+  li p {
+    font-size: 17px;
+    margin: 4px 0 10px;
+    max-width: 46ch;
+  }
+  .run {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: 4px;
+    background: var(--ink);
+    color: var(--white);
+    font-size: 13.5px;
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 900px) {
+    .grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

@@ -1,0 +1,60 @@
+---
+import Logo from './Logo.astro';
+import { GUIDES, REPO } from '../data/site';
+interface Props { home?: boolean }
+const { home = false } = Astro.props;
+const at = home ? '' : '/';
+---
+<header class="dark">
+  <div class="w top">
+    {home ? <Logo size={32} dark /> : <a href="/"><Logo size={32} dark /></a>}
+    <nav aria-label="Site">
+      <a class="guides" href={GUIDES}>Guides</a>
+      <a href={`${at}#agents`}>For agents</a>
+      <a href={`${at}#config`}>barn.toml</a>
+      <a class="github" href={REPO}>GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    min-height: 72px;
+  }
+  nav {
+    display: flex;
+    gap: 28px;
+  }
+  a {
+    padding: 11px 0;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  @media (hover: hover) {
+    a:hover {
+      text-decoration: underline;
+      text-underline-offset: 0.3em;
+    }
+  }
+  @media (max-width: 480px) {
+    .top {
+      gap: 12px;
+    }
+    nav {
+      gap: 18px;
+    }
+    .guides {
+      display: none;
+    }
+  }
+  /* GitHub is one tap below, on the star button. */
+  @media (max-width: 360px) {
+    .github {
+      display: none;
+    }
+  }
+</style>
